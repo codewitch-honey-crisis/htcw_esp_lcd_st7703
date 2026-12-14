@@ -56,7 +56,7 @@ jobs:
         # This action publishes no floating "v2" tag, only full versions.
         uses: espressif/upload-components-ci-action@v2.2.1
         with:
-          components: "htcw_esp_panel:."
+          components: "htcw_esp_lcd_st7703:."
           namespace: "codewitch-honey-crisis"
           api_token: ${{ secrets.IDF_COMPONENT_API_TOKEN }}
 
