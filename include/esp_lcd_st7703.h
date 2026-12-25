@@ -8,6 +8,7 @@
 
 #include <stdint.h>
 #include "soc/soc_caps.h"
+#include "esp_idf_version.h"
 
 #if SOC_MIPI_DSI_SUPPORTED
 #include "esp_lcd_panel_vendor.h"
@@ -109,9 +110,31 @@ esp_err_t esp_lcd_new_panel_st7703(const esp_lcd_panel_io_handle_t io, const esp
  * @note  refresh_rate = (dpi_clock_freq_mhz * 1000000) / (h_res + hsync_pulse_width + hsync_back_porch + hsync_front_porch)
  *                                                      / (v_res + vsync_pulse_width + vsync_back_porch + vsync_front_porch)
  *
- * @param[in] px_format Pixel format of the panel
+ * @param[in] px_format Pixel format of the panel. LCD_COLOR_FMT_XXXX with ESP-IDF 6 or later, otherwise LCD_COLOR_PIXEL_FORMAT_XXXX
+ *
+ * @note  ESP-IDF 6 has no use_dma2d flag. Call esp_lcd_dpi_panel_enable_dma2d() after creating the panel instead.
  *
  */
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+#define ST7703_720_720_PANEL_60HZ_DPI_CONFIG(px_format) \
+    {                                                    \
+        .dpi_clk_src = MIPI_DSI_DPI_CLK_SRC_DEFAULT,     \
+        .dpi_clock_freq_mhz = 46,                        \
+        .virtual_channel = 0,                            \
+        .in_color_format = px_format,                    \
+        .num_fbs = 1,                                    \
+        .video_timing = {                                \
+            .h_size = 720,                               \
+            .v_size = 720,                               \
+            .hsync_back_porch = 80,                     \
+            .hsync_pulse_width = 20,                     \
+            .hsync_front_porch = 80,                    \
+            .vsync_back_porch = 12,                      \
+            .vsync_pulse_width = 4,                      \
+            .vsync_front_porch = 30,                     \
+        },                                               \
+    }
+#else
 #define ST7703_720_720_PANEL_60HZ_DPI_CONFIG(px_format) \
     {                                                    \
         .dpi_clk_src = MIPI_DSI_DPI_CLK_SRC_DEFAULT,     \
@@ -131,6 +154,7 @@ esp_err_t esp_lcd_new_panel_st7703(const esp_lcd_panel_io_handle_t io, const esp
         },                                               \
         .flags.use_dma2d = true,                         \
     }
+#endif
 #endif
 
 #ifdef __cplusplus
